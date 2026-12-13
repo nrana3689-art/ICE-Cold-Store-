@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ice-cold-store-pro-erp
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/platform/status
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_PATH
+        value: /data/erp.sqlite
+      - key: AUTH_SECRET
+        generateValue: true
+    disk:
+      name: erp-sqlite-data
+      mountPath: /data
+      sizeGB: 5

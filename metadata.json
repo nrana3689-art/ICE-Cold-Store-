@@ -1,0 +1,6 @@
+{
+  "name": "ICE & COLD STORE PRO ERP",
+  "description": "Multi-tenant operational ERP for Ice Factory and Cold Storage businesses with Platform Owner management, rent billing, stock ledger, attendance, payroll, and finance reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

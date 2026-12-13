@@ -1,0 +1,11 @@
+node_modules
+dist
+data
+*.sqlite*
+naveedsoft*
+.env
+.env.*
+!.env.example
+.git
+.aistudio
+*.log
