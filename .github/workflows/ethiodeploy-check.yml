@@ -1,0 +1,45 @@
+name: EthioDeploy readiness check
+
+on:
+  push:
+    branches:
+      - ethiodeploy-postgres-prep
+  workflow_dispatch:
+
+jobs:
+  build-and-start-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+      - name: Install dependencies
+        run: npm install
+      - name: Build frontend
+        run: npm run build
+      - name: Start app and smoke test
+        env:
+          NODE_ENV: production
+          PORT: "3000"
+          DATABASE_PATH: /tmp/ice-cold-store-test.sqlite
+          AUTH_SECRET: test-only-secret-for-ci
+        run: |
+          npm start > /tmp/ice-cold-store.log 2>&1 &
+          APP_PID=$!
+          trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/platform/status > /tmp/health.json; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            if ! kill -0 "$APP_PID" 2>/dev/null; then
+              cat /tmp/ice-cold-store.log
+              exit 1
+            fi
+            sleep 2
+          done
+          cat /tmp/ice-cold-store.log
+          echo "Health endpoint did not respond in time"
+          exit 1
